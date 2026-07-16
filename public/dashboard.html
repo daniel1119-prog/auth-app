@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <span class="nav-brand">MyApp</span>
+    <button class="btn btn-outline" id="logoutBtn">Sign Out</button>
+  </nav>
+
+  <div class="dashboard-container">
+    <div class="card">
+      <h1>Welcome, <span id="usernameDisplay">...</span>!</h1>
+      <p class="subtitle">You are signed in. This is your dashboard.</p>
+    </div>
+  </div>
+
+  <script>
+    // Verify session on load
+    (async () => {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) {
+          window.location.href = '/login';
+          return;
+        }
+        const { user } = await res.json();
+        document.getElementById('usernameDisplay').textContent = user.username;
+      } catch {
+        window.location.href = '/login';
+      }
+    })();
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+  </script>
+</body>
+</html>
