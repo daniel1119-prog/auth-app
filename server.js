@@ -9,6 +9,9 @@ const { pool, initDB } = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Trust Render's reverse proxy so secure cookies work over HTTPS
+app.set('trust proxy', 1);
+
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -74,7 +77,10 @@ app.post('/api/register', async (req, res) => {
     req.session.userId = user.id;
     req.session.username = user.username;
 
-    res.status(201).json({ message: 'Account created.', user: { id: user.id, username: user.username } });
+    req.session.save((err) => {
+      if (err) return res.status(500).json({ error: 'Session error.' });
+      res.status(201).json({ message: 'Account created.', user: { id: user.id, username: user.username } });
+    });
   } catch (err) {
     console.error('Register error:', err);
     res.status(500).json({ error: 'Server error. Please try again.' });
@@ -109,7 +115,10 @@ app.post('/api/login', async (req, res) => {
     req.session.userId = user.id;
     req.session.username = user.username;
 
-    res.json({ message: 'Logged in.', user: { id: user.id, username: user.username } });
+    req.session.save((err) => {
+      if (err) return res.status(500).json({ error: 'Session error.' });
+      res.json({ message: 'Logged in.', user: { id: user.id, username: user.username } });
+    });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Server error. Please try again.' });
